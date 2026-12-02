@@ -105,7 +105,7 @@ export default function Workspace() {
   let disposed = false;
   let searchInput!: HTMLInputElement;
   let sidebarToggleButton!: HTMLButtonElement;
-  let sidebarElement!: HTMLElement;
+  let sidebarContent!: HTMLElement;
 
   const activeNote = createMemo(() =>
     notes().find((note) => note.id === activeId()),
@@ -492,7 +492,7 @@ export default function Workspace() {
 
   function toggleSidebar() {
     const willClose = sidebarOpen();
-    if (willClose && sidebarElement.contains(document.activeElement)) {
+    if (willClose && sidebarContent.contains(document.activeElement)) {
       sidebarToggleButton.focus();
     }
     setSidebarOpen(!willClose);
@@ -508,7 +508,7 @@ export default function Workspace() {
     )
       return;
     if (event.shiftKey) {
-      if (event.key !== " ") return;
+      if (event.code !== "Digit1") return;
       event.preventDefault();
       if (!event.repeat) toggleSidebar();
       return;
@@ -565,20 +565,6 @@ export default function Workspace() {
           <button
             class="button"
             type="button"
-            ref={(button) => {
-              sidebarToggleButton = button;
-            }}
-            aria-expanded={sidebarOpen()}
-            aria-controls="notes-sidebar"
-            aria-keyshortcuts="Control+Shift+Space Meta+Shift+Space"
-            title="Ctrl+Shift+Space / ⌘+Shift+Space"
-            onClick={toggleSidebar}
-          >
-            ノート
-          </button>
-          <button
-            class="button"
-            type="button"
             onClick={openFile}
             disabled={loading()}
             aria-label="ファイルを開く"
@@ -631,64 +617,100 @@ export default function Workspace() {
         <aside
           id="notes-sidebar"
           class="notes-sidebar"
-          ref={(element) => {
-            sidebarElement = element;
-          }}
           aria-label="ノートライブラリ"
-          hidden={!sidebarOpen()}
         >
-          <div class="sidebar-heading">
-            <h2>ノート</h2>
-            <button
-              class="button button-new-note"
-              type="button"
-              onClick={createNewNote}
-              disabled={loading()}
+          <button
+            class="button sidebar-toggle"
+            type="button"
+            ref={(button) => {
+              sidebarToggleButton = button;
+            }}
+            aria-label="ノート一覧を開閉"
+            aria-expanded={sidebarOpen()}
+            aria-controls="notes-sidebar-content"
+            aria-keyshortcuts="Control+Shift+1 Meta+Shift+1"
+            title="Ctrl+Shift+1 / ⌘+Shift+1"
+            onClick={toggleSidebar}
+          >
+            <svg
+              aria-hidden="true"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
             >
-              新規ノート
-            </button>
-          </div>
-          <label class="search-field">
-            <input
-              ref={(input) => {
-                searchInput = input;
-              }}
-              type="search"
-              aria-label="ノートを検索"
-              aria-keyshortcuts="Control+K Meta+K"
-              title="Ctrl+K / ⌘K"
-              placeholder="ノートを検索"
-              value={query()}
-              onInput={(event) => setQuery(event.currentTarget.value)}
-            />
-          </label>
-          <div class="notes-list" aria-label="ノート一覧">
-            <Show
-              when={!loading()}
-              fallback={<p class="list-message">ノートを読み込んでいます…</p>}
-            >
-              <Show
-                when={visibleNotes().length > 0}
-                fallback={
-                  <p class="list-message">該当するノートはありません。</p>
-                }
+              <path
+                d={sidebarOpen() ? "M10 3 5 8l5 5" : "M6 3l5 5-5 5"}
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+          <div
+            id="notes-sidebar-content"
+            class="notes-sidebar-content"
+            ref={(element) => {
+              sidebarContent = element;
+            }}
+            hidden={!sidebarOpen()}
+          >
+            <div class="sidebar-heading">
+              <h2>ノート</h2>
+              <button
+                class="button button-new-note"
+                type="button"
+                onClick={createNewNote}
+                disabled={loading()}
               >
-                <For each={visibleNotes()}>
-                  {(note) => (
-                    <button
-                      class="note-list-item"
-                      type="button"
-                      aria-label={note.title}
-                      title={note.title}
-                      aria-current={activeId() === note.id ? "page" : undefined}
-                      onClick={() => selectNote(note.id)}
-                    >
-                      <span class="note-list-title">{note.title}</span>
-                    </button>
-                  )}
-                </For>
+                新規ノート
+              </button>
+            </div>
+            <label class="search-field">
+              <input
+                ref={(input) => {
+                  searchInput = input;
+                }}
+                type="search"
+                aria-label="ノートを検索"
+                aria-keyshortcuts="Control+K Meta+K"
+                title="Ctrl+K / ⌘K"
+                placeholder="ノートを検索"
+                value={query()}
+                onInput={(event) => setQuery(event.currentTarget.value)}
+              />
+            </label>
+            <div class="notes-list" aria-label="ノート一覧">
+              <Show
+                when={!loading()}
+                fallback={<p class="list-message">ノートを読み込んでいます…</p>}
+              >
+                <Show
+                  when={visibleNotes().length > 0}
+                  fallback={
+                    <p class="list-message">該当するノートはありません。</p>
+                  }
+                >
+                  <For each={visibleNotes()}>
+                    {(note) => (
+                      <button
+                        class="note-list-item"
+                        type="button"
+                        aria-label={note.title}
+                        title={note.title}
+                        aria-current={
+                          activeId() === note.id ? "page" : undefined
+                        }
+                        onClick={() => selectNote(note.id)}
+                      >
+                        <span class="note-list-title">{note.title}</span>
+                      </button>
+                    )}
+                  </For>
+                </Show>
               </Show>
-            </Show>
+            </div>
           </div>
         </aside>
 
