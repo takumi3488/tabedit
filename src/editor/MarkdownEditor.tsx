@@ -1,4 +1,4 @@
-import { createSignal, onCleanup, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 import {
   history,
   historyKeymap,
@@ -387,7 +387,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
   const endings = lineEndingsField(normalized.preferred, normalized.exceptions);
   const richMode = [syntaxFormatting, tableExtension];
 
-  onMount(() => {
+  onSettled(() => {
     view = new EditorView({
       parent: host,
       state: EditorState.create({
@@ -456,9 +456,8 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
       }),
     });
     if (!props.initialText) view.focus();
+    return () => view?.destroy();
   });
-
-  onCleanup(() => view?.destroy());
 
   const toggleMode = () => {
     const raw = !sourceMode();
@@ -493,9 +492,12 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
 
   return (
     <section
-      class="markdown-editor"
-      classList={{ "is-source": sourceMode() }}
-      on:keydown={{ handleEvent: handleModeShortcut, capture: true }}
+      class={["markdown-editor", { "is-source": sourceMode() }]}
+      ref={(element) => {
+        element.addEventListener("keydown", handleModeShortcut, {
+          capture: true,
+        });
+      }}
     >
       <div
         class="markdown-editor__toolbar"
@@ -515,7 +517,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
           type="button"
           class="markdown-editor__source-toggle"
           aria-label="ソース表示"
-          aria-pressed={sourceMode()}
+          aria-pressed={sourceMode() ? "true" : "false"}
           aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
           title="Ctrl+Shift+Enter / ⌘+Shift+Enter"
           onMouseDown={(event) => event.preventDefault()}
