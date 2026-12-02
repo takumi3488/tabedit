@@ -3,12 +3,12 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  createStore,
+  flush,
   For,
-  onCleanup,
-  onMount,
+  onSettled,
   Show,
 } from "solid-js";
-import { createStore } from "solid-js/store";
 import MarkdownEditor from "./editor/MarkdownEditor";
 import { exportMarkdown, openMarkdown, requestFileAccess } from "./lib/files";
 import { createNoteIndex } from "./lib/search";
@@ -145,6 +145,7 @@ export default function Workspace() {
   }
 
   function canSync(id: string) {
+    flush();
     const note = notes().find((item) => item.id === id);
     return (
       !disposed &&
@@ -163,7 +164,9 @@ export default function Workspace() {
       fileSyncTimers.delete(id);
       if (!canSync(id)) return;
       const revision = revisions.get(id);
-      setFileBusy(id, true);
+      setFileBusy((s) => {
+        s[id] = true;
+      });
       void (async () => {
         try {
           const fileDigest = await syncNoteFile(id);
@@ -180,9 +183,14 @@ export default function Workspace() {
             ),
           );
         } catch (reason) {
-          if (!disposed) setFileError(id, fileSyncFailure(reason));
+          if (!disposed)
+            setFileError((s) => {
+              s[id] = fileSyncFailure(reason);
+            });
         } finally {
-          setFileBusy(id, undefined);
+          setFileBusy((s) => {
+            s[id] = undefined;
+          });
           scheduleFileSync(id);
         }
       })();
@@ -209,7 +217,9 @@ export default function Workspace() {
       fileLinkUnavailable: true,
     };
     replaceNote(unavailable);
-    setFileError(id, unavailableFileFailure());
+    setFileError((s) => {
+      s[id] = unavailableFileFailure();
+    });
   }
 
   function queueLocalSave(note: Note, revision: number) {
@@ -315,7 +325,9 @@ export default function Workspace() {
         revisions.set(note.id, 0);
         noteIndex.put(note);
         if (note.fileLinkUnavailable)
-          setFileError(note.id, unavailableFileFailure());
+          setFileError((s) => {
+            s[note.id] = unavailableFileFailure();
+          });
       }
       setNotes(loaded.notes);
       if (loaded.unreadable.length)
@@ -386,7 +398,9 @@ export default function Workspace() {
     if (!snapshot || isFileBusy(snapshot.id)) return;
     setError(undefined);
     clearFileSyncTimer(snapshot.id);
-    setFileBusy(snapshot.id, true);
+    setFileBusy((s) => {
+      s[snapshot.id] = true;
+    });
     try {
       const result = await exportMarkdown(snapshot);
       if (!result?.handle) return;
@@ -406,7 +420,9 @@ export default function Workspace() {
         title: noteTitle(latest.body, result.fileName),
       };
       replaceNote(updated);
-      setFileError(updated.id, undefined);
+      setFileError((s) => {
+        s[updated.id] = undefined;
+      });
       queueLocalSave(updated, currentRevision);
     } catch (reason) {
       setError(
@@ -416,7 +432,9 @@ export default function Workspace() {
         ),
       );
     } finally {
-      setFileBusy(snapshot.id, undefined);
+      setFileBusy((s) => {
+        s[snapshot.id] = undefined;
+      });
       scheduleFileSync(snapshot.id);
     }
   }
@@ -430,14 +448,22 @@ export default function Workspace() {
     )
       return;
     setError(undefined);
-    setFileBusy(snapshot.id, true);
+    setFileBusy((s) => {
+      s[snapshot.id] = true;
+    });
     try {
       await requestFileAccess(snapshot.handle);
-      setFileError(snapshot.id, undefined);
+      setFileError((s) => {
+        s[snapshot.id] = undefined;
+      });
     } catch (reason) {
-      setFileError(snapshot.id, fileSyncFailure(reason));
+      setFileError((s) => {
+        s[snapshot.id] = fileSyncFailure(reason);
+      });
     } finally {
-      setFileBusy(snapshot.id, undefined);
+      setFileBusy((s) => {
+        s[snapshot.id] = undefined;
+      });
       scheduleFileSync(snapshot.id, true);
     }
   }
@@ -459,7 +485,9 @@ export default function Workspace() {
     const remaining = notes().filter((item) => item.id !== note.id);
     revisions.set(note.id, (revisions.get(note.id) ?? 0) + 1);
     clearFileSyncTimer(note.id);
-    setFileError(note.id, undefined);
+    setFileError((s) => {
+      s[note.id] = undefined;
+    });
     noteIndex.remove(note.id);
     setNotes(remaining);
     setLocalStates((states) => {
@@ -496,6 +524,7 @@ export default function Workspace() {
       sidebarToggleButton.focus();
     }
     setSidebarOpen(!willClose);
+    flush();
   }
 
   function handleShortcut(event: KeyboardEvent) {
@@ -517,6 +546,7 @@ export default function Workspace() {
     if (key === "k") {
       event.preventDefault();
       setSidebarOpen(true);
+      flush();
       searchInput.focus();
     } else if (key === "s") {
       event.preventDefault();
@@ -525,27 +555,29 @@ export default function Workspace() {
     }
   }
 
-  createEffect(() => {
-    if (!Object.values(localStates()).some((state) => state !== "current"))
-      return;
-    const warn = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = true;
-    };
-    window.addEventListener("beforeunload", warn);
-    onCleanup(() => window.removeEventListener("beforeunload", warn));
-  });
-  onMount(() => {
+  createEffect(
+    () => Object.values(localStates()).some((state) => state !== "current"),
+    (unsaved) => {
+      if (!unsaved) return;
+      const warn = (event: BeforeUnloadEvent) => {
+        event.preventDefault();
+        event.returnValue = true;
+      };
+      window.addEventListener("beforeunload", warn);
+      return () => window.removeEventListener("beforeunload", warn);
+    },
+  );
+  onSettled(() => {
     void initialize();
     window.addEventListener("keydown", handleShortcut);
     document.addEventListener("visibilitychange", flushHiddenFiles);
-  });
-  onCleanup(() => {
-    disposed = true;
-    for (const timer of fileSyncTimers.values()) window.clearTimeout(timer);
-    fileSyncTimers.clear();
-    window.removeEventListener("keydown", handleShortcut);
-    document.removeEventListener("visibilitychange", flushHiddenFiles);
+    return () => {
+      disposed = true;
+      for (const timer of fileSyncTimers.values()) window.clearTimeout(timer);
+      fileSyncTimers.clear();
+      window.removeEventListener("keydown", handleShortcut);
+      document.removeEventListener("visibilitychange", flushHiddenFiles);
+    };
   });
 
   return (
@@ -611,8 +643,7 @@ export default function Workspace() {
       </header>
 
       <div
-        class="workspace-layout"
-        classList={{ "is-sidebar-collapsed": !sidebarOpen() }}
+        class={["workspace-layout", { "is-sidebar-collapsed": !sidebarOpen() }]}
       >
         <aside
           id="notes-sidebar"
@@ -626,7 +657,7 @@ export default function Workspace() {
               sidebarToggleButton = button;
             }}
             aria-label="ノート一覧を開閉"
-            aria-expanded={sidebarOpen()}
+            aria-expanded={sidebarOpen() ? "true" : "false"}
             aria-controls="notes-sidebar-content"
             aria-keyshortcuts="Control+Shift+1 Meta+Shift+1"
             title="Ctrl+Shift+1 / ⌘+Shift+1"
