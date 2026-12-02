@@ -226,12 +226,21 @@
 .markdown-editor .cm-line.cm-md-code-block {
   box-sizing: border-box;
   padding-inline: 0.5rem;
+  border-inline: 1px solid var(--line);
   color: var(--muted);
   font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   font-size: 0.88em;
   line-height: 1.6;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.markdown-editor .cm-line.cm-md-code-block-first {
+  border-top: 1px solid var(--line);
+}
+
+.markdown-editor .cm-line.cm-md-code-block-last {
+  border-bottom: 1px solid var(--line);
 }
 
 .markdown-editor .cm-md-link {
