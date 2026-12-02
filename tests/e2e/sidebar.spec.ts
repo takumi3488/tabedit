@@ -17,6 +17,7 @@ test("デスクトップで一覧を折りたたむとエディターが広が�
   const searchbox = page.getByRole("searchbox", {
     name: "ノートを検索",
   });
+  const toggleShortcut = "ControlOrMeta+Shift+Space";
 
   await expect(markdown).toBeVisible();
   await expect(notes).toBeVisible();
@@ -27,9 +28,10 @@ test("デスクトップで一覧を折りたたむとエディターが広が�
   const before = await writing.boundingBox();
   expect(before).not.toBeNull();
 
-  await noteToggle.click();
+  await markdown.press(toggleShortcut);
   await expect(notes).toBeHidden();
   await expect(noteToggle).toHaveAttribute("aria-expanded", "false");
+  await expect(markdown).toBeFocused();
   const after = await writing.boundingBox();
   expect(after).not.toBeNull();
   expect(after!.width).toBeGreaterThan(before!.width);
@@ -49,6 +51,31 @@ test("デスクトップで一覧を折りたたむとエディターが広が�
   await expect(notes).toBeVisible();
   await expect(searchbox).toBeFocused();
   await expect(noteToggle).toHaveAttribute("aria-expanded", "true");
+  await expect(searchbox).toHaveValue("編集");
+
+  const source = page.getByRole("button", { name: "ソース表示", exact: true });
+  for (const [control, shortcut] of [
+    [noteToggle, "Ctrl+Shift+Space / ⌘+Shift+Space"],
+    [searchbox, "Ctrl+K / ⌘K"],
+    [source, "Ctrl+Shift+Enter / ⌘+Shift+Enter"],
+  ] as const) {
+    await control.hover();
+    await expect(control).toHaveAccessibleDescription(shortcut);
+  }
+
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.down(modifier);
+  await page.keyboard.down("Shift");
+  await page.keyboard.down("Space");
+  await page.keyboard.down("Space");
+  await page.keyboard.up("Space");
+  await page.keyboard.up("Shift");
+  await page.keyboard.up(modifier);
+  await expect(notes).toBeHidden();
+  await expect(noteToggle).toBeFocused();
+
+  await noteToggle.press(toggleShortcut);
+  await expect(notes).toBeVisible();
   await expect(searchbox).toHaveValue("編集");
 });
 
