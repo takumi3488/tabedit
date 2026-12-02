@@ -151,6 +151,10 @@ a:focus-visible {
   min-height: 0;
 }
 
+.workspace-layout.is-sidebar-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .notes-sidebar {
   display: flex;
   flex-direction: column;
@@ -158,6 +162,10 @@ a:focus-visible {
   min-height: 0;
   padding: 12px 10px;
   border-right: 1px solid var(--line);
+}
+
+.notes-sidebar[hidden] {
+  display: none;
 }
 
 .sidebar-heading {
@@ -318,6 +326,10 @@ a:focus-visible {
   .workspace-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .workspace-layout.is-sidebar-collapsed {
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .notes-sidebar {
