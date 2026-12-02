@@ -127,16 +127,22 @@ function makeDecorations(view: EditorView): DecorationSet {
     if (start < end)
       decorations.push(Decoration.mark({ class: className }).range(start, end));
   };
-  const lineStyle = (from: number, to: number, className: string) => {
+  const lineStyle = (
+    from: number,
+    to: number,
+    className: string,
+    frame = false,
+  ) => {
     if (to < view.viewport.from || from > view.viewport.to) return;
     const first = state.doc.lineAt(Math.max(from, view.viewport.from)).number;
     const last = state.doc.lineAt(Math.min(to, view.viewport.to)).number;
     for (let number = first; number <= last; number += 1) {
       const line = state.doc.line(number);
-      if (line.to >= from && line.from <= to)
-        decorations.push(
-          Decoration.line({ class: className }).range(line.from),
-        );
+      if (line.to < from || line.from > to) continue;
+      let classes = className;
+      if (frame && line.from <= from) classes += " cm-md-code-block-first";
+      if (frame && line.to >= to) classes += " cm-md-code-block-last";
+      decorations.push(Decoration.line({ class: classes }).range(line.from));
     }
   };
   const hide = (from: number, to: number, widget?: WidgetType) => {
@@ -199,7 +205,7 @@ function makeDecorations(view: EditorView): DecorationSet {
       } else if (name === "InlineCode") {
         mark(ref.from, ref.to, "cm-md-inline-code");
       } else if (name === "FencedCode" || name === "CodeBlock") {
-        lineStyle(ref.from, ref.to, "cm-md-code-block");
+        lineStyle(ref.from, ref.to, "cm-md-code-block", true);
       } else if (name === "Link" || name === "Autolink") {
         mark(ref.from, ref.to, "cm-md-link");
       } else if (name === "Image") {
