@@ -10,6 +10,7 @@ import {
   Compartment,
   EditorState,
   EditorSelection,
+  Prec,
   type Range,
 } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
@@ -406,11 +407,28 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
                 return true;
               },
             },
-            { key: "Mod-Shift-z", run: redo, preventDefault: true },
             ...defaultKeymap,
             ...historyKeymap,
             indentWithTab,
           ]),
+          // Chromium can report shifted Z as a lowercase key, which CodeMirror routes to undo first.
+          Prec.high(
+            EditorView.domEventHandlers({
+              keydown(event, editor) {
+                if (
+                  event.isComposing ||
+                  event.altKey ||
+                  !event.shiftKey ||
+                  (!event.ctrlKey && !event.metaKey) ||
+                  event.key.toLowerCase() !== "z"
+                )
+                  return false;
+                event.preventDefault();
+                redo(editor);
+                return true;
+              },
+            }),
+          ),
           endings,
           EditorView.lineWrapping,
           syntaxMode.of(richMode),
