@@ -83,6 +83,7 @@ export default function Workspace() {
   const [notes, setNotes] = createSignal<Note[]>([]);
   const [activeId, setActiveId] = createSignal<string>();
   const [query, setQuery] = createSignal("");
+  const [sidebarOpen, setSidebarOpen] = createSignal(true);
   const [loading, setLoading] = createSignal(true);
   const [busyFiles, setFileBusy] = createStore<
     Record<string, true | undefined>
@@ -492,6 +493,7 @@ export default function Workspace() {
     const key = event.key.toLowerCase();
     if (key === "k") {
       event.preventDefault();
+      setSidebarOpen(true);
       searchInput.focus();
     } else if (key === "s") {
       event.preventDefault();
@@ -540,6 +542,15 @@ export default function Workspace() {
           <button
             class="button"
             type="button"
+            aria-expanded={sidebarOpen()}
+            aria-controls="notes-sidebar"
+            onClick={() => setSidebarOpen(!sidebarOpen())}
+          >
+            ノート
+          </button>
+          <button
+            class="button"
+            type="button"
             onClick={openFile}
             disabled={loading()}
             aria-label="ファイルを開く"
@@ -585,8 +596,16 @@ export default function Workspace() {
         </div>
       </header>
 
-      <div class="workspace-layout">
-        <aside class="notes-sidebar" aria-label="ノートライブラリ">
+      <div
+        class="workspace-layout"
+        classList={{ "is-sidebar-collapsed": !sidebarOpen() }}
+      >
+        <aside
+          id="notes-sidebar"
+          class="notes-sidebar"
+          aria-label="ノートライブラリ"
+          hidden={!sidebarOpen()}
+        >
           <div class="sidebar-heading">
             <h2>ノート</h2>
             <button
