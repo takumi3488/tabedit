@@ -468,8 +468,29 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
     view.focus();
   };
 
+  const handleModeShortcut = (event: KeyboardEvent) => {
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.key !== "Enter" ||
+      !event.shiftKey ||
+      event.altKey ||
+      event.ctrlKey === event.metaKey
+    )
+      return;
+    event.preventDefault();
+    // CodeMirror can replay Enter on Android if it receives the shortcut.
+    event.stopPropagation();
+    if (!event.repeat) toggleMode();
+  };
+
   return (
-    <section class="markdown-editor" classList={{ "is-source": sourceMode() }}>
+    <section
+      class="markdown-editor"
+      classList={{ "is-source": sourceMode() }}
+      on:keydown={{ handleEvent: handleModeShortcut, capture: true }}
+    >
       <div
         class="markdown-editor__toolbar"
         role="toolbar"
@@ -489,6 +510,8 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
           class="markdown-editor__source-toggle"
           aria-label="ソース表示"
           aria-pressed={sourceMode()}
+          aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
+          title="Ctrl+Shift+Enter / ⌘+Shift+Enter"
           onMouseDown={(event) => event.preventDefault()}
           onClick={toggleMode}
         >
