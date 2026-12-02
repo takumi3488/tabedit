@@ -1,0 +1,5 @@
+[fmt]
+ignorePatterns = ["src/routeTree.gen.ts"]
+
+[test]
+root = "./src"
