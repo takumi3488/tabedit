@@ -145,36 +145,49 @@ a:focus-visible {
 }
 
 .workspace-layout {
+  --sidebar-width: 190px;
   display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   min-width: 0;
   min-height: 0;
 }
 
 .workspace-layout.is-sidebar-collapsed {
-  grid-template-columns: minmax(0, 1fr);
+  --sidebar-width: max-content;
 }
 
 .notes-sidebar {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
+  row-gap: 8px;
   min-width: 0;
   min-height: 0;
   padding: 12px 10px;
   border-right: 1px solid var(--line);
 }
 
-.notes-sidebar[hidden] {
-  display: none;
+.notes-sidebar-content:not([hidden]) {
+  display: contents;
+}
+
+.button.sidebar-toggle {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
+  min-height: 34px;
+  padding: 0;
 }
 
 .sidebar-heading {
   display: flex;
+  grid-column: 2;
+  grid-row: 1;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   min-height: 32px;
-  margin-bottom: 8px;
+  padding-inline-start: 8px;
 }
 
 .sidebar-heading h2 {
@@ -191,9 +204,10 @@ a:focus-visible {
 
 .search-field {
   display: flex;
+  grid-column: 1 / -1;
+  grid-row: 2;
   align-items: center;
   min-height: 34px;
-  margin-bottom: 8px;
   padding: 0 8px;
   border: 1px solid var(--line);
   border-radius: 3px;
@@ -221,9 +235,11 @@ a:focus-visible {
 
 .notes-list {
   display: flex;
-  flex: 1;
+  grid-column: 1 / -1;
+  grid-row: 3;
   flex-direction: column;
   gap: 1px;
+  min-width: 0;
   min-height: 0;
   overflow: auto;
   margin: 0 -10px;
@@ -328,13 +344,9 @@ a:focus-visible {
     grid-template-rows: auto minmax(0, 1fr);
   }
 
-  .workspace-layout.is-sidebar-collapsed {
-    grid-template-rows: minmax(0, 1fr);
-  }
-
   .notes-sidebar {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    grid-template-rows: auto;
     align-content: start;
     gap: 2px 8px;
     padding: 4px 10px;
@@ -351,18 +363,17 @@ a:focus-visible {
   }
 
   .search-field {
-    grid-column: 1;
-    grid-row: 1;
-    margin: 0;
-  }
-
-  .button-new-note {
     grid-column: 2;
     grid-row: 1;
   }
 
+  .button-new-note {
+    grid-column: 3;
+    grid-row: 1;
+  }
+
   .notes-list {
-    grid-column: 1 / -1;
+    grid-row: 2;
     flex-direction: row;
     gap: 4px;
     height: 32px;
