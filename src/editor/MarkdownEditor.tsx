@@ -4,6 +4,7 @@ import {
   historyKeymap,
   indentWithTab,
   defaultKeymap,
+  redo,
 } from "@codemirror/commands";
 import {
   Compartment,
@@ -405,6 +406,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
                 return true;
               },
             },
+            { key: "Mod-Shift-z", run: redo, preventDefault: true },
             ...defaultKeymap,
             ...historyKeymap,
             indentWithTab,
