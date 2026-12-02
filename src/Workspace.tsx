@@ -104,6 +104,8 @@ export default function Workspace() {
   let interaction = 0;
   let disposed = false;
   let searchInput!: HTMLInputElement;
+  let sidebarToggleButton!: HTMLButtonElement;
+  let sidebarElement!: HTMLElement;
 
   const activeNote = createMemo(() =>
     notes().find((note) => note.id === activeId()),
@@ -488,8 +490,29 @@ export default function Workspace() {
     }
   }
 
+  function toggleSidebar() {
+    const willClose = sidebarOpen();
+    if (willClose && sidebarElement.contains(document.activeElement)) {
+      sidebarToggleButton.focus();
+    }
+    setSidebarOpen(!willClose);
+  }
+
   function handleShortcut(event: KeyboardEvent) {
-    if (event.defaultPrevented || (!event.metaKey && !event.ctrlKey)) return;
+    if (
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.altKey ||
+      event.ctrlKey === event.metaKey
+    )
+      return;
+    if (event.shiftKey) {
+      if (event.key !== " ") return;
+      event.preventDefault();
+      if (!event.repeat) toggleSidebar();
+      return;
+    }
     const key = event.key.toLowerCase();
     if (key === "k") {
       event.preventDefault();
@@ -542,9 +565,14 @@ export default function Workspace() {
           <button
             class="button"
             type="button"
+            ref={(button) => {
+              sidebarToggleButton = button;
+            }}
             aria-expanded={sidebarOpen()}
             aria-controls="notes-sidebar"
-            onClick={() => setSidebarOpen(!sidebarOpen())}
+            aria-keyshortcuts="Control+Shift+Space Meta+Shift+Space"
+            title="Ctrl+Shift+Space / ⌘+Shift+Space"
+            onClick={toggleSidebar}
           >
             ノート
           </button>
@@ -603,6 +631,9 @@ export default function Workspace() {
         <aside
           id="notes-sidebar"
           class="notes-sidebar"
+          ref={(element) => {
+            sidebarElement = element;
+          }}
           aria-label="ノートライブラリ"
           hidden={!sidebarOpen()}
         >
@@ -624,6 +655,8 @@ export default function Workspace() {
               }}
               type="search"
               aria-label="ノートを検索"
+              aria-keyshortcuts="Control+K Meta+K"
+              title="Ctrl+K / ⌘K"
               placeholder="ノートを検索"
               value={query()}
               onInput={(event) => setQuery(event.currentTarget.value)}
