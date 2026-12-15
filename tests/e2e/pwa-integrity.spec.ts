@@ -4,7 +4,6 @@ import { createServer } from "node:http";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
-import { editor } from "./editor";
 
 const distDirectory = resolve(
   fileURLToPath(new URL("../../dist/", import.meta.url)),
@@ -88,7 +87,9 @@ test("rejects a mixed shell update and keeps the canonical shell usable offline"
     });
     await page.reload();
     await expect(page).toHaveURL(`${origin}/`);
-    await expect(editor(page)).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Markdown body" }),
+    ).toBeVisible();
 
     workerSource = `${builtWorker}\n// failed same-version update`;
     mixAsset = true;
@@ -137,7 +138,9 @@ test("rejects a mixed shell update and keeps the canonical shell usable offline"
     await context.setOffline(true);
     await page.goto(`${origin}/index.html`);
     await expect(page).toHaveURL(`${origin}/`);
-    await expect(editor(page)).toBeVisible();
+    await expect(
+      page.getByRole("textbox", { name: "Markdown body" }),
+    ).toBeVisible();
     expect(rootRequests).toBe(onlineRequests);
   } finally {
     await context.setOffline(false);

@@ -2,7 +2,9 @@
 
 [English](./README.md) | 日本語
 
-**Tabeditを開く：** <https://tabedit.takumi3488.com/>
+**Tabeditを開く：** <https://tabedit.takumi3488.com/?la=ja>
+
+画面は標準で[英語](https://tabedit.takumi3488.com/)です。URLの末尾に `?la=ja` を付けると日本語になります。表示言語を変えても、同じブラウザーのノートはそのまま使えます。
 
 URLを共有しても、相手にノートは共有されない。ノートは使っているブラウザーに保存され、ほかのブラウザーや端末には自動で同期されない。
 

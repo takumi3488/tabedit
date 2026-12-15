@@ -8,7 +8,7 @@ const button = (page: Page, name: string) =>
 test("switching to source from a focused table cell preserves other prose while typing", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await button(page, "新規ノート").click();
   const markdown = editor(page);
   const body = "Unrelated prose.\n\n| H |\n| --- |\n| cell |\n";
@@ -36,7 +36,7 @@ test("switching to source from a focused table cell preserves other prose while 
 test("Mod-I toggles emphasis inside bold syntax without removing bold", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await button(page, "新規ノート").click();
   const markdown = editor(page);
   const source = button(page, "ソース表示");
@@ -66,7 +66,7 @@ test("edited imports export their original mixed and CR-only line-ending bytes",
     Object.defineProperty(window, "showOpenFilePicker", { value: undefined });
     Object.defineProperty(window, "showSaveFilePicker", { value: undefined });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   const fixtures = [
     {
       name: "mixed.md",
