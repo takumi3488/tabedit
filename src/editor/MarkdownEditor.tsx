@@ -196,6 +196,17 @@ function makeDecorations(view: EditorView): DecorationSet {
       if (heading) {
         const level = heading[1] ?? heading[2];
         mark(ref.from, ref.to, `cm-md-heading cm-md-heading-${level}`);
+      } else if (name === "HorizontalRule") {
+        const line = state.doc.lineAt(ref.from);
+        if (!activeAt(line.from, line.to)) {
+          decorations.push(
+            Decoration.line({
+              class: "cm-md-divider",
+              attributes: { role: "separator" },
+            }).range(line.from),
+          );
+          hide(ref.from, ref.to);
+        }
       } else if (name === "StrongEmphasis") {
         mark(ref.from, ref.to, "cm-md-strong");
       } else if (name === "Emphasis") {

@@ -204,6 +204,11 @@
   font-size: 1em;
 }
 
+.markdown-editor .cm-line.cm-md-divider {
+  background: linear-gradient(var(--line), var(--line)) center / 100% 1px
+    no-repeat;
+}
+
 .markdown-editor .cm-md-strong {
   font-weight: 700;
 }
