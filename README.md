@@ -1,41 +1,46 @@
 # Tabedit
 
-プレビューに切り替えずに書ける、ローカル専用のMarkdownエディタ。見出しや強調は本文上で組版され、カーソルを置くと記号を編集できる。「ソース表示」で全文のMarkdownを確認できる。編集中は `Ctrl+Shift+Enter` / `⌘+Shift+Enter` でもソース表示を切り替えられる。
+English | [日本語](./README.ja.md)
 
-空行のあとに `---`、`***`、`___` などを書くと、カーソルを別の行に移したときに水平線として表示する。本文のすぐ下に `---` を書いた場合は、Markdownの規則どおり見出しになる。
+**Open Tabedit:** <https://tabedit.takumi3488.com/>
 
-「表を挿入」でMarkdownの表を追加。セルを選ぶと行・列を編集できる。「表を削除」は選択中の表全体を取り除く。直後なら `Ctrl+Z` / `⌘Z` で元に戻せる。「ソース表示」では同じ表をパイプ区切りのテキストとして編集できる。
+Tabedit is a local-first Markdown editor. Sharing the app URL doesn't share your notes. Each browser stores its own notes, and Tabedit doesn't automatically sync them across browsers or devices.
 
-バッククォートやチルダで囲んだコードブロックと、インデントしたコードは、まとまりがわかるように薄い枠で囲んで表示する。インラインのコードには枠を付けない。
+## Editing Markdown
 
-## ノートとファイル
+Write and see formatting in the same editor, without switching to a preview. Move the cursor into a heading or emphasized text to edit its Markdown markers. Choose **ソース表示** (Source view) or press `Ctrl+Shift+Enter` / `⌘+Shift+Enter` while editing to toggle the full Markdown source.
 
-- ノートはページを閉じても、このブラウザーで続きから書ける。サイトデータを消すとノートも消える。
-- 「開く」でMarkdownファイルを取り込める。書き込みを許可すると、編集が元ファイルにも反映される。外部での変更を検出したら元ファイルへの反映を止め、原稿はブラウザーに残す。
-- ファイルとして持ち出すときは「ノート操作」→「Markdownを書き出す」。ファイルを選べるブラウザーでは以降の編集もそのファイルに反映される。それ以外は `.md` のダウンロードになる。
-- ノート一覧ではタイトルと本文を検索できる。ノートを削除しても取り込み元のファイルは消えない。
-- 左側のサイドバーにある「ノート一覧を開閉」ボタンは、一覧を閉じても表示される。ボタンまたは `Ctrl+Shift+1` / `⌘+Shift+1` で一覧を開閉する。閉じていても `Ctrl+K` / `⌘K` で検索を開ける。
-  対応するボタンや検索欄にカーソルを合わせるとショートカットが表示される。
+- **Dividers:** Type `---`, `***`, or `___` after a blank line and move the cursor to another line to see a horizontal rule. Directly below a paragraph, `---` turns the text above it into a heading instead.
+- **Tables:** Choose **表を挿入** (Insert table), then select a cell to edit rows and columns. **表を削除** (Delete table) removes the entire selected table. Press `Ctrl+Z` / `⌘Z` immediately afterward to undo. In source view, edit the same table as pipe-delimited text.
+- **Code:** Indented code blocks and blocks fenced with backticks or tildes have a thin border. Inline code has no border.
 
-## 起動
+## Notes and files
+
+- Reopen Tabedit in the same browser to pick up where you left off. **Clearing site data deletes local notes.** Export important notes first.
+- Choose **開く** (Open) to import a Markdown file. If you allow write access, Tabedit also saves edits to the original file. If it detects an external change, it stops writing to that file and keeps your draft in the browser.
+- Choose **ノート操作** (Note actions) → **Markdownを書き出す** (Export Markdown) to save a copy. If your browser lets you choose a destination file, Tabedit also writes subsequent edits to it. Otherwise, you get a `.md` download.
+- Search titles and text in the note list. Deleting a note doesn't delete the file you imported it from.
+- Toggle the note list with **ノート一覧を開閉** in the left sidebar or `Ctrl+Shift+1` / `⌘+Shift+1`. The button stays visible when the list is collapsed. Press `Ctrl+K` / `⌘K` to search even when the list is closed. Hover over the controls or search field to see their shortcuts.
+
+## Run locally
 
 ```sh
 bun install
 bun run dev
 ```
 
-PWAとService Workerを使う場合は本番ビルドを起動する。
+To try the PWA and its service worker, run the production build:
 
 ```sh
 bun run build
 bun run serve
 ```
 
-HTTPSまたはlocalhostで一度オンラインのまま開き、Service Workerのインストールが完了すると、以降はオフラインでも起動・編集・検索できる。
+Open the app online over HTTPS or on localhost and wait for the service worker to finish installing. You can then launch the app, edit notes, and search offline.
 
-アプリの更新は、Tabeditのタブをすべて閉じてから開き直すと反映される。
+To apply an update, close all Tabedit tabs and reopen the app.
 
-## ブラウザーテスト
+## Browser tests
 
 ```sh
 bunx playwright install chromium
