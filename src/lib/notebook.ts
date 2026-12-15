@@ -1,3 +1,4 @@
+import { ui } from "../ui";
 import { writeLinkedMarkdown } from "./files";
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
@@ -83,11 +84,7 @@ async function serializeFileSync<T>(
 
 function getDatabase(): Promise<IDBPDatabase<NotebookDatabase>> {
   if (typeof indexedDB === "undefined") {
-    return Promise.reject(
-      new Error(
-        "このブラウザーではローカルデータを利用できません。ブラウザーの設定を確認してください。",
-      ),
-    );
+    return Promise.reject(new Error(ui.unavailable));
   }
 
   if (!databasePromise) {
@@ -163,22 +160,19 @@ async function readOpfsBody(
   directory: FileSystemDirectoryHandle | undefined,
   revision: string,
 ): Promise<string> {
-  if (!directory)
-    throw new Error("このノートのローカル本文を読み込めませんでした。");
+  if (!directory) throw new Error(ui.readFailed);
   try {
     const file = await directory.getFileHandle(draftFileName(revision));
     return await (await file.getFile()).text();
   } catch (error) {
-    throw new Error("このノートのローカル本文を読み込めませんでした。", {
+    throw new Error(ui.readFailed, {
       cause: error,
     });
   }
 }
 
 function revisionConflict(): Error {
-  return new Error(
-    "別のタブでこのノートが変更または削除されています。現在の下書きを書き出すか、最新のノートを再読み込みしてから操作してください。",
-  );
+  return new Error(ui.conflict);
 }
 
 function assertCurrentRevision(
@@ -313,7 +307,7 @@ export function noteTitle(body: string, fileName?: string): string {
     const title = dot > 0 ? name.slice(0, dot) : name;
     if (title.trim()) return boundTitle(title);
   }
-  return "無題のノート";
+  return ui.untitled;
 }
 
 export function loadNotes(): Promise<{
@@ -341,7 +335,7 @@ export function loadNotes(): Promise<{
           };
         } catch {
           return {
-            unreadable: record.title || record.fileName || "無題のノート",
+            unreadable: record.title || record.fileName || ui.untitled,
           };
         }
       }),
@@ -415,9 +409,7 @@ export function syncNoteFile(id: string): Promise<string | undefined> {
       await serialize(() =>
         mutateRecord(database, id, (latest) => {
           if (!latest?.handle || latest.fileBinding !== snapshot.binding) {
-            throw new Error(
-              "このノートの連携先が変更されています。最新のノートを再読み込みしてください。",
-            );
+            throw new Error(ui.linkChanged);
           }
           if (
             latest.revision !== snapshot.revision &&

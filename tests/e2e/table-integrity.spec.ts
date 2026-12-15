@@ -4,7 +4,7 @@ import { editor, expectDraft, writeBody } from "./editor";
 test("table deletion keeps the longer separator between fenced code and prose", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -36,7 +36,7 @@ test("table deletion keeps the longer separator between fenced code and prose", 
 test("undo isolates the first cell write from insertion and restores editor focus", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   await page
@@ -58,7 +58,7 @@ test("undo isolates the first cell write from insertion and restores editor focu
 test("rapid undo keeps typing in different cells in separate history groups", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
   await source.click();
@@ -80,7 +80,7 @@ test("rapid undo keeps typing in different cells in separate history groups", as
 test("redoing table deletion from a cell restores editor focus after widget removal", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -103,7 +103,7 @@ test("redoing table deletion from a cell restores editor focus after widget remo
 test("Escape returns to the editable end of a table with zero or one trailing breaks", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -127,7 +127,7 @@ test("Escape returns to the editable end of a table with zero or one trailing br
 test("table insertion leaves unfinished raw blocks intact and follows closed blocks", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   const cases = [
     { body: "```ts\nconst value = 1;", before: true },
     { body: "<!-- unfinished comment", before: true },
@@ -162,7 +162,7 @@ test("table insertion leaves unfinished raw blocks intact and follows closed blo
 test("inline-code pipes serialize as GFM Markdown and remain one rich table", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
   await source.click();

@@ -4,7 +4,7 @@ import { editor, expectDraft, writeBody } from "./editor";
 test("表のセルと本文からソース表示を切り替えても原稿とカーソル位置を保つ", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -57,7 +57,7 @@ test("表のセルと本文からソース表示を切り替えても原稿と�
 });
 
 test("IMEの変換確定キーではソース表示を切り替えない", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
   await markdown.focus();
@@ -77,7 +77,7 @@ test.describe("AndroidのChrome", () => {
 
   test("ショートカットが改行として再実行されない", async ({ page }) => {
     await page.clock.install();
-    await page.goto("/");
+    await page.goto("/?la=ja");
     await page.getByRole("button", { name: "新規ノート", exact: true }).click();
     const markdown = editor(page);
     await writeBody(page, "本文");

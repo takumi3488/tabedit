@@ -47,7 +47,7 @@ test("書き込み許可がなくても原稿は残り、明示的な許可と�
       },
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await chooseDestination(page);
   await page.getByRole("button", { name: "ファイルを開く" }).click();
   await expect(page.getByText("draft.md", { exact: true })).toBeVisible();
@@ -112,7 +112,7 @@ test("書き込み許可がなくても原稿は残り、明示的な許可と�
 });
 
 test("自動保存中の追記を古い書き込み完了で取り消さない", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await chooseDestination(page);
   await page.getByRole("button", { name: "新規ノート" }).click();
   await writeBody(page, "最初の原稿");
@@ -167,7 +167,7 @@ test("未反映のリンク付きノート削除をキャンセルすると最�
       value: async () => "denied",
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await chooseDestination(page);
   await page.getByRole("button", { name: "新規ノート" }).click();
   await writeBody(page, "保存済みの原稿");
@@ -200,7 +200,7 @@ test("別の書き出しに失敗してもファイル許可の操作を続け�
       value: async () => "denied",
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await chooseDestination(page);
   await page.getByRole("button", { name: "新規ノート" }).click();
   await writeBody(page, "連携先より新しい原稿");

@@ -1,3 +1,4 @@
+import { ui } from "./ui";
 import { Link } from "@tanstack/solid-router";
 import {
   createEffect,
@@ -30,9 +31,6 @@ type FileSyncFailure = {
 
 const ACTIVE_NOTE_KEY = "tabedit.active-note";
 const FILE_SYNC_DELAY = 450;
-const WELCOME_BODY = `# Tabedit へようこそ
-
-このまま書き始めるか、「新規ノート」で別の原稿を作れます。`;
 
 function makeNote(body = "", fileName?: string): Note {
   return {
@@ -45,7 +43,7 @@ function makeNote(body = "", fileName?: string): Note {
 
 function issueMessage(reason: unknown, fallback: string): string {
   if (reason instanceof DOMException && reason.name === "QuotaExceededError") {
-    return "端末の空き容量が足りません。閉じる前に原稿を書き出してください。";
+    return ui.quota;
   }
   // Use application messages, not platform error strings containing picker/API names.
   return reason instanceof Error && reason.name === "Error"
@@ -57,24 +55,20 @@ function fileSyncFailure(error: unknown): FileSyncFailure {
   if (error instanceof DOMException && error.name === "NotAllowedError") {
     return {
       kind: "permission",
-      message: "リンク先のファイルへのアクセス許可が必要です。",
+      message: ui.accessRequired,
     };
   }
 
   return {
     kind: "sync",
-    message: issueMessage(
-      error,
-      "元ファイルを更新できません。別のファイルに書き出すか、開き直してください。",
-    ),
+    message: issueMessage(error, ui.syncFailed),
   };
 }
 
 function unavailableFileFailure(): FileSyncFailure {
   return {
     kind: "sync",
-    message:
-      "元ファイルとの連携を保存できません。この原稿は端末に保存されています。Markdownを書き出すか、ファイルを開き直してください。",
+    message: ui.linkFailed,
   };
 }
 
@@ -169,9 +163,7 @@ export default function Workspace() {
           const fileDigest = await syncNoteFile(id);
           if (disposed) return;
           if (fileDigest === undefined) {
-            throw new Error(
-              "リンク先の状態を確認できませんでした。Markdownを書き出すか、ファイルを開き直してください。",
-            );
+            throw new Error(ui.linkUnknown);
           }
           const filePending = revisions.get(id) !== revision;
           setNotes((all) =>
@@ -244,10 +236,7 @@ export default function Workspace() {
           setLocalState(note.id, "failed");
           setLocalErrors((errors) => ({
             ...errors,
-            [note.id]: issueMessage(
-              reason,
-              "この端末に変更を反映できません。タブを閉じる前に原稿を書き出してください。",
-            ),
+            [note.id]: issueMessage(reason, ui.saveFailed),
           }));
         }
       },
@@ -318,10 +307,7 @@ export default function Workspace() {
           setFileError(note.id, unavailableFileFailure());
       }
       setNotes(loaded.notes);
-      if (loaded.unreadable.length)
-        setError(
-          `「${loaded.unreadable[0]}」${loaded.unreadable.length > 1 ? `ほか${loaded.unreadable.length - 1}件` : ""}を読み込めませんでした。`,
-        );
+      if (loaded.unreadable.length) setError(ui.unreadable(loaded.unreadable));
       for (const note of loaded.notes) {
         if (note.handle && note.filePending) scheduleFileSync(note.id);
       }
@@ -333,20 +319,14 @@ export default function Workspace() {
       }
       if (loaded.notes.length === 0) {
         if (!preferred && !loaded.unreadable.length)
-          addNote(makeNote(WELCOME_BODY));
+          addNote(makeNote(ui.welcome));
       } else {
         const selected =
           loaded.notes.find((note) => note.id === preferred) ?? loaded.notes[0];
         rememberActive(selected?.id);
       }
     } catch (reason) {
-      if (!disposed)
-        setError(
-          issueMessage(
-            reason,
-            "ノートを読み込めません。ページを開き直してください。",
-          ),
-        );
+      if (!disposed) setError(issueMessage(reason, ui.loadFailed));
     } finally {
       if (!disposed) setLoading(false);
     }
@@ -372,12 +352,7 @@ export default function Workspace() {
       queueLocalSave(note, 0);
       if (interaction === openingInteraction) rememberActive(note.id);
     } catch (reason) {
-      setError(
-        issueMessage(
-          reason,
-          "ファイルを開けません。ファイルとアクセス権を確認してください。",
-        ),
-      );
+      setError(issueMessage(reason, ui.openFailed));
     }
   }
 
@@ -409,12 +384,7 @@ export default function Workspace() {
       setFileError(updated.id, undefined);
       queueLocalSave(updated, currentRevision);
     } catch (reason) {
-      setError(
-        issueMessage(
-          reason,
-          "Markdownを書き出せません。別のファイルを選んでください。",
-        ),
-      );
+      setError(issueMessage(reason, ui.exportFailed));
     } finally {
       setFileBusy(snapshot.id, undefined);
       scheduleFileSync(snapshot.id);
@@ -447,11 +417,7 @@ export default function Workspace() {
     const pendingLink = note?.handle && note.filePending;
     if (
       !note ||
-      !window.confirm(
-        `「${note.title}」をノート一覧から削除しますか？${
-          pendingLink ? "\n元ファイルに反映されていない変更も失われます。" : ""
-        }\nこの操作はローカルのノートだけに適用されます。`,
-      )
+      !window.confirm(ui.confirmDelete(note.title, Boolean(pendingLink)))
     )
       return;
     interaction += 1;
@@ -482,8 +448,7 @@ export default function Workspace() {
       setNotes((all) =>
         all.some((item) => item.id === note.id) ? all : [...all, note],
       );
-      const message =
-        "ノートを削除できませんでした。ノートは一覧に戻しました。";
+      const message = ui.deleteFailed;
       setLocalState(note.id, "failed");
       setLocalErrors((errors) => ({ ...errors, [note.id]: message }));
       setError(message);
@@ -551,7 +516,7 @@ export default function Workspace() {
   return (
     <main class="workspace-shell">
       <header class="workspace-topbar">
-        <Link class="brand-mark" to="/" aria-label="Tabedit ホーム">
+        <Link class="brand-mark" to="/" search={true} aria-label={ui.home}>
           Tabedit
         </Link>
         <Show when={activeNote()?.fileName}>
@@ -567,15 +532,15 @@ export default function Workspace() {
             type="button"
             onClick={openFile}
             disabled={loading()}
-            aria-label="ファイルを開く"
+            aria-label={ui.openFile}
           >
-            開く
+            {ui.open}
           </button>
           <button
             class="button note-actions-toggle"
             type="button"
-            aria-label="ノート操作"
-            title="ノート操作"
+            aria-label={ui.noteActions}
+            title={ui.noteActions}
             popovertarget="note-actions"
           >
             ⋯
@@ -594,7 +559,7 @@ export default function Workspace() {
                 !activeNote() || loading() || isFileBusy(activeNote()?.id)
               }
             >
-              Markdownを書き出す
+              {ui.exportMarkdown}
             </button>
             <button
               class="button"
@@ -604,7 +569,7 @@ export default function Workspace() {
                 !activeNote() || loading() || isFileBusy(activeNote()?.id)
               }
             >
-              ノートを削除
+              {ui.deleteNote}
             </button>
           </div>
         </div>
@@ -614,18 +579,14 @@ export default function Workspace() {
         class="workspace-layout"
         classList={{ "is-sidebar-collapsed": !sidebarOpen() }}
       >
-        <aside
-          id="notes-sidebar"
-          class="notes-sidebar"
-          aria-label="ノートライブラリ"
-        >
+        <aside id="notes-sidebar" class="notes-sidebar" aria-label={ui.library}>
           <button
             class="button sidebar-toggle"
             type="button"
             ref={(button) => {
               sidebarToggleButton = button;
             }}
-            aria-label="ノート一覧を開閉"
+            aria-label={ui.toggleNotes}
             aria-expanded={sidebarOpen()}
             aria-controls="notes-sidebar-content"
             aria-keyshortcuts="Control+Shift+1 Meta+Shift+1"
@@ -657,14 +618,14 @@ export default function Workspace() {
             hidden={!sidebarOpen()}
           >
             <div class="sidebar-heading">
-              <h2>ノート</h2>
+              <h2>{ui.notes}</h2>
               <button
                 class="button button-new-note"
                 type="button"
                 onClick={createNewNote}
                 disabled={loading()}
               >
-                新規ノート
+                {ui.newNote}
               </button>
             </div>
             <label class="search-field">
@@ -673,24 +634,22 @@ export default function Workspace() {
                   searchInput = input;
                 }}
                 type="search"
-                aria-label="ノートを検索"
+                aria-label={ui.search}
                 aria-keyshortcuts="Control+K Meta+K"
                 title="Ctrl+K / ⌘K"
-                placeholder="ノートを検索"
+                placeholder={ui.search}
                 value={query()}
                 onInput={(event) => setQuery(event.currentTarget.value)}
               />
             </label>
-            <div class="notes-list" aria-label="ノート一覧">
+            <div class="notes-list" aria-label={ui.noteList}>
               <Show
                 when={!loading()}
-                fallback={<p class="list-message">ノートを読み込んでいます…</p>}
+                fallback={<p class="list-message">{ui.loading}</p>}
               >
                 <Show
                   when={visibleNotes().length > 0}
-                  fallback={
-                    <p class="list-message">該当するノートはありません。</p>
-                  }
+                  fallback={<p class="list-message">{ui.noMatches}</p>}
                 >
                   <For each={visibleNotes()}>
                     {(note) => (
@@ -714,7 +673,7 @@ export default function Workspace() {
           </div>
         </aside>
 
-        <section class="writing-area" aria-label="Markdown エディター">
+        <section class="writing-area" aria-label={ui.editor}>
           <Show when={activeId()} keyed>
             {(id) => (
               <MarkdownEditor
@@ -725,14 +684,14 @@ export default function Workspace() {
           </Show>
           <Show when={!activeNote() && !loading()}>
             <div class="empty-workspace">
-              <h1>書くことから、はじめよう。</h1>
-              <p>Markdown のノートを作成するか、ファイルを開いてください。</p>
+              <h1>{ui.emptyTitle}</h1>
+              <p>{ui.emptyHint}</p>
               <button
                 class="button button-primary"
                 type="button"
                 onClick={createNewNote}
               >
-                最初のノートを作成
+                {ui.firstNote}
               </button>
             </div>
           </Show>
@@ -755,7 +714,7 @@ export default function Workspace() {
                     onClick={() => void allowActiveFileAccess()}
                     disabled={isFileBusy(activeNote()?.id)}
                   >
-                    アクセスを許可
+                    {ui.grantAccess}
                   </button>
                 </Show>
               </div>

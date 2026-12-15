@@ -17,7 +17,7 @@ async function downloadedText(download: Download) {
 test("edits Markdown in place and keeps rapid and empty drafts across note changes and reloads", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
 
   await button(page, "新規ノート").click();
   const body =
@@ -62,7 +62,7 @@ test("edits Markdown in place and keeps rapid and empty drafts across note chang
 test("searches Japanese note bodies and removes edited and deleted matches", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await button(page, "新規ノート").click();
   const markdown = editor(page);
   await markdown.fill("科学の記録\n\n宇宙探査 はやぶさ2 の帰還を調べた");
@@ -103,7 +103,7 @@ test("imports and exports UTF-8 Markdown through the browser chooser and downloa
       value: undefined,
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
 
   let downloads = 0;
   page.on("download", () => downloads++);
@@ -148,7 +148,7 @@ test("imports and exports UTF-8 Markdown through the browser chooser and downloa
 test("編集を連携ファイルに反映し、競合後は書き出したコピーだけを更新する", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.evaluate(async () => {
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle("picked-note.md", {
@@ -208,7 +208,7 @@ test("編集を連携ファイルに反映し、競合後は書き出したコ�
 test("タスクのチェックを本文で切り替えるとMarkdownの原稿にも反映する", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await button(page, "新規ノート").click();
   const markdown = editor(page);
   await markdown.fill("# 進行表\n\n- [ ] 校正\n\n作業メモ");
@@ -232,7 +232,7 @@ test("loads the installable app once, then navigates, edits, reloads, and search
       value: undefined,
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   const manifestHref = await page
     .locator('link[rel="manifest"]')
     .getAttribute("href");
@@ -258,7 +258,7 @@ test("loads the installable app once, then navigates, edits, reloads, and search
 
   await context.setOffline(true);
   const offlinePage = await context.newPage();
-  await offlinePage.goto("/");
+  await offlinePage.goto("/?la=ja");
   await expect(editor(offlinePage)).toBeVisible();
   await button(offlinePage, "新規ノート").click();
   const offlineBody = "オフラインの草稿\n\nオフライン検索語 を残した";

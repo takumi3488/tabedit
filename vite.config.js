@@ -86,7 +86,7 @@ self.addEventListener("fetch", (event) => {
   ) return;
 
   if (request.mode === "navigate" && url.pathname === INDEX_PATH) {
-    event.respondWith(Response.redirect(SHELL_ROOT_URL));
+    event.respondWith(Response.redirect(SHELL_ROOT_URL + url.search));
     return;
   }
 

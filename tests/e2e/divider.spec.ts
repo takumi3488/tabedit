@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { editor, expectDraft, writeBody } from "./editor";
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
 });
 

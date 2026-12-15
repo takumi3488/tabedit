@@ -5,7 +5,7 @@ test("デスクトップで一覧を折りたたむとエディターが広が�
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/");
+  await page.goto("/?la=ja");
 
   const notes = page.getByRole("complementary", { name: "ノートライブラリ" });
   const noteToggle = notes.getByRole("button", {
@@ -88,7 +88,7 @@ test("320pxでも折りたたみでエディターが縦に広がり、開き直
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/?la=ja");
 
   const notes = page.getByRole("complementary", { name: "ノートライブラリ" });
   const noteToggle = notes.getByRole("button", {

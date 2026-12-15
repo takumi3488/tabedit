@@ -1,7 +1,13 @@
 import { render } from "solid-js/web";
 import { RouterProvider, createRouter } from "@tanstack/solid-router";
 import { routeTree } from "./routeTree.gen";
+import { language, ui } from "./ui";
 import "./styles.css";
+
+document.documentElement.lang = language;
+document
+  .querySelector('meta[name="description"]')
+  ?.setAttribute("content", ui.description);
 
 // Set up a Router instance
 const router = createRouter({

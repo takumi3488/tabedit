@@ -13,7 +13,7 @@ test("OPFS が読み取り専用でも空でない本文を復元し、C# の見
   await page.addInitScript(() => {
     Reflect.deleteProperty(FileSystemFileHandle.prototype, "createWritable");
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const body = "# C#\n\n読み取り専用環境で書いた原稿。";
   await writeBody(page, body);
@@ -36,7 +36,7 @@ test("Web Locks がない複数タブでも最新の下書きと連携ファイ�
       value: undefined,
     });
   });
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const initial = "# 二つのタブ\n\n初稿";
   await writeBody(page, initial);
@@ -54,7 +54,7 @@ test("Web Locks がない複数タブでも最新の下書きと連携ファイ�
   await expectDraft(page, initial, "shared.md");
 
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/?la=ja");
   await expect(editor(other)).toContainText("初稿");
   await expect(other.getByText("shared.md", { exact: true })).toBeVisible();
   const latest = "# 二つのタブ\n\n先に保存した決定稿";
@@ -93,7 +93,7 @@ test("Web Locks がない複数タブでも最新の下書きと連携ファイ�
 test("壊れたOPFS本文があっても他のノートを復元し、レコードを残す", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.evaluate(async () => {
     const database = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open("tabedit-notebook");
@@ -157,7 +157,7 @@ test("壊れたOPFS本文があっても他のノートを復元し、レコー�
 test("保存できないファイルハンドルを外しても下書き本文を保存する", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.evaluate(async () => {
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle("uncloneable.md", {
@@ -211,7 +211,7 @@ test("保存できないファイルハンドルを外しても下書き本文�
 test("未確認の連携書き込み後に編集してもジャーナルと新しい本文を保つ", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const initial = "# ジャーナル\n\n初稿";
   await writeBody(page, initial);

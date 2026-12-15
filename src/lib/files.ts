@@ -1,3 +1,4 @@
+import { ui } from "../ui";
 import type { Note } from "./notebook";
 
 type FilePickerType = {
@@ -47,7 +48,7 @@ function cancelled(error: unknown): undefined {
 }
 
 function safeSuggestedName(note: Note): string {
-  const source = note.fileName || note.title || "無題のノート";
+  const source = note.fileName || note.title || ui.untitled;
   const basename = source.split(/[\\/]/u).at(-1) ?? "";
   let name = basename
     .normalize("NFC")
@@ -55,7 +56,7 @@ function safeSuggestedName(note: Note): string {
     .trim()
     .replace(/[. ]+$/u, "");
 
-  if (!name || name === "." || name === "..") name = "無題のノート";
+  if (!name || name === "." || name === "..") name = ui.untitled;
   if (/^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)/iu.test(name)) {
     name = `_${name}`;
   }
@@ -78,9 +79,7 @@ async function digestFile(handle: FileSystemFileHandle): Promise<string> {
 }
 
 function externalChangeError(): Error {
-  return new Error(
-    "このファイルは外部で変更されています。Markdownを書き出すときに別のファイルを選ぶか、ファイルを開き直してください。",
-  );
+  return new Error(ui.externalChange);
 }
 
 type LinkedWrite = {
@@ -118,9 +117,7 @@ async function writeFile(
         link.expectedDigest === undefined &&
         link.attemptedDigest === undefined
       ) {
-        throw new Error(
-          "元ファイルの内容を確認できません。外部で変更された可能性があります。別のファイルを選ぶか、ファイルを開き直してください。",
-        );
+        throw new Error(ui.cannotVerify);
       }
       throw externalChangeError();
     }
@@ -153,20 +150,13 @@ export async function writeLinkedMarkdown(
     .queryPermission?.(readwrite)
     .catch(() => undefined);
   if (permission === undefined) {
-    throw new Error(
-      "この環境では元ファイルのアクセス許可を確認できません。原稿は「Markdownを書き出す」で取り出せます。",
-    );
+    throw new Error(ui.permissionUnknown);
   }
   if (permission !== "granted") {
     if (!handle.requestPermission) {
-      throw new Error(
-        "ファイルへの書き込み許可がありません。このブラウザーでは再取得できないため、Markdownを書き出してください。",
-      );
+      throw new Error(ui.cannotGrant);
     }
-    throw new DOMException(
-      "このファイルを更新するにはアクセス許可が必要です。",
-      "NotAllowedError",
-    );
+    throw new DOMException(ui.writeRequired, "NotAllowedError");
   }
   return writeFile(handle, body, { expectedDigest, attemptedDigest, prepare });
 }
@@ -271,17 +261,12 @@ export async function requestFileAccess(
   handle: NativeFileHandle,
 ): Promise<void> {
   if (!handle.requestPermission) {
-    throw new Error(
-      "このブラウザーではファイルへの許可を再取得できません。Markdownを書き出してください。",
-    );
+    throw new Error(ui.cannotRequest);
   }
   const permission = await handle
     .requestPermission(readwrite)
     .catch(() => undefined);
   if (permission !== "granted") {
-    throw new DOMException(
-      "ファイルへの書き込み許可がありません。Markdownを書き出してください。",
-      "NotAllowedError",
-    );
+    throw new DOMException(ui.writeDenied, "NotAllowedError");
   }
 }

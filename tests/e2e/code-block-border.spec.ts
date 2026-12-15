@@ -36,7 +36,7 @@ const markdownLines = [
 test("コードブロックを連続した枠で囲み、ソース表示では枠を出さない", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   await writeBody(page, markdownLines.map(([line]) => line).join("\n"));
 

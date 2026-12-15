@@ -4,7 +4,7 @@ import { editor, expectDraft, expectFile, writeBody } from "./editor";
 const button = (page: Page, name: string) => page.getByRole("button", { name });
 
 async function installFile(page: Page, fileName: string) {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.evaluate(async (name) => {
     const directory = await navigator.storage.getDirectory();
     const handle = await directory.getFileHandle(name, { create: true });

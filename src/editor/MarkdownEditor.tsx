@@ -1,3 +1,4 @@
+import { ui } from "../ui";
 import { createSignal, onCleanup, onMount } from "solid-js";
 import {
   history,
@@ -77,7 +78,7 @@ class TaskCheckbox extends WidgetType {
     box.type = "checkbox";
     box.className = "cm-md-task-widget";
     box.checked = this.checked;
-    box.setAttribute("aria-label", "タスクの完了");
+    box.setAttribute("aria-label", ui.task);
     box.onchange = () => {
       const from = view.posAtDOM(box) + 1;
       view.dispatch({
@@ -451,7 +452,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
           syntaxMode.of(richMode),
           EditorView.contentAttributes.of({
             role: "textbox",
-            "aria-label": "Markdown 本文",
+            "aria-label": ui.body,
             "aria-multiline": "true",
           }),
           EditorView.updateListener.of((update) => {
@@ -511,7 +512,7 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
       <div
         class="markdown-editor__toolbar"
         role="toolbar"
-        aria-label="編集ツール"
+        aria-label={ui.toolbar}
       >
         <button
           type="button"
@@ -520,19 +521,19 @@ export default function MarkdownEditor(props: MarkdownEditorProps) {
             if (view) insertTable(view);
           }}
         >
-          表を挿入
+          {ui.insertTable}
         </button>
         <button
           type="button"
           class="markdown-editor__source-toggle"
-          aria-label="ソース表示"
+          aria-label={ui.source}
           aria-pressed={sourceMode()}
           aria-keyshortcuts="Control+Shift+Enter Meta+Shift+Enter"
           title="Ctrl+Shift+Enter / ⌘+Shift+Enter"
           onMouseDown={(event) => event.preventDefault()}
           onClick={toggleMode}
         >
-          ソース表示
+          {ui.source}
         </button>
       </div>
       <div

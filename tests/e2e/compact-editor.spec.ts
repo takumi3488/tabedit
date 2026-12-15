@@ -6,7 +6,7 @@ test.use({ viewport: { width: 320, height: 640 } });
 test("狭い画面で表だけをGUI編集し、Markdown原稿へ反映する", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const insertTable = page.getByRole("button", {
@@ -64,7 +64,7 @@ test("狭い画面で表だけをGUI編集し、Markdown原稿へ反映する", 
 });
 
 test("ソースから開いた表の編集は対象の表にだけ反映される", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -141,7 +141,7 @@ test("ソースから開いた表の編集は対象の表にだけ反映され�
 test("表を削除すると対象だけを一度で取り消せ、やり直し後も保存される", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -216,7 +216,7 @@ test("表を削除すると対象だけを一度で取り消せ、やり直し�
 });
 
 test("一列だけの見出し表もキーボードで削除できる", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   const source = page.getByRole("button", { name: "ソース表示", exact: true });
@@ -248,7 +248,7 @@ test("一列だけの見出し表もキーボードで削除できる", async ({
 });
 
 test("空のノートに挿入した表を消すと空の原稿に戻る", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await page.getByRole("button", { name: "新規ノート", exact: true }).click();
   const markdown = editor(page);
   await page
@@ -283,7 +283,7 @@ test("通常の執筆は表示もダイアログも挟まず、原稿だけが�
   });
   let downloads = 0;
   page.on("download", () => downloads++);
-  await page.goto("/");
+  await page.goto("/?la=ja");
   await expect(editor(page)).toBeVisible();
   const saveLabel = /保存|\b(save|saved|saving|autosave)\b/i;
   await expect(page.getByRole("main")).not.toContainText(saveLabel);

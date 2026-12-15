@@ -1,8 +1,8 @@
 {
   "name": "Tabedit",
   "short_name": "Tabedit",
-  "description": "ローカルで使えるMarkdownノート",
-  "lang": "ja",
+  "description": "Local-first Markdown notes",
+  "lang": "en",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

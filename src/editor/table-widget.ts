@@ -1,3 +1,4 @@
+import { ui } from "../ui";
 import { isolateHistory, redo, undo } from "@codemirror/commands";
 import { WidgetType, type EditorView } from "@codemirror/view";
 import { printTable, type TableData } from "./table-model";
@@ -18,11 +19,11 @@ const widgetStates = new WeakMap<HTMLElement, WidgetState>();
 type CellHistory = { position: number; row: number; column: number };
 const cellHistory = new WeakMap<EditorView, CellHistory>();
 const actionsMap = {
-  "add-row": "行を追加",
-  "add-column": "列を追加",
-  "delete-row": "行を削除",
-  "delete-column": "列を削除",
-  "delete-table": "表を削除",
+  "add-row": ui.addRow,
+  "add-column": ui.addColumn,
+  "delete-row": ui.deleteRow,
+  "delete-column": ui.deleteColumn,
+  "delete-table": ui.deleteTable,
 } as const;
 type TableAction = keyof typeof actionsMap;
 
@@ -38,10 +39,7 @@ function cellInput(
   input.autocomplete = "off";
   input.dataset.tableRow = String(row);
   input.dataset.tableColumn = String(column);
-  input.setAttribute(
-    "aria-label",
-    row === 0 ? `見出し ${column + 1}列` : `本文 ${row}行 ${column + 1}列`,
-  );
+  input.setAttribute("aria-label", ui.cell(row, column + 1));
   input.addEventListener("compositionstart", () => state.composing.add(input));
   input.addEventListener("compositionend", () => {
     state.composing.delete(input);
@@ -339,7 +337,7 @@ function makeWidgetDOM(
   const scroll = document.createElement("div");
   scroll.className = "md-table-scroll";
   const table = document.createElement("table");
-  table.setAttribute("aria-label", "Markdown表");
+  table.setAttribute("aria-label", ui.table);
   const head = document.createElement("thead");
   const body = document.createElement("tbody");
   table.append(head, body);
@@ -348,7 +346,7 @@ function makeWidgetDOM(
   const actions = document.createElement("div");
   actions.className = "md-table-actions";
   actions.setAttribute("role", "group");
-  actions.setAttribute("aria-label", "表の編集");
+  actions.setAttribute("aria-label", ui.tableActions);
   const buttons = new Map<string, HTMLButtonElement>();
   for (const name of Object.keys(actionsMap) as TableAction[]) {
     const button = document.createElement("button");
