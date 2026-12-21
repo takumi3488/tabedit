@@ -32,7 +32,7 @@
     "@playwright/test": "1.66.0",
     "@types/node": "22.20.8",
     "oxlint": "1.97.0",
-    "typescript": "5.9.3",
+    "typescript": "7.1.2",
     "vite": "7.3.8",
     "vite-plugin-solid": "2.11.17"
   }
