@@ -1,5 +1,6 @@
 [fmt]
-ignorePatterns = ["src/routeTree.gen.ts"]
+# renovate.json5 is distributed by Terraform.
+ignorePatterns = ["src/routeTree.gen.ts", "renovate.json5"]
 
 [test]
 root = "./src"
