@@ -1,16 +1,16 @@
 {
   "name": "tabedit",
   "private": true,
-  "packageManager": "bun@1.4.5",
+  "packageManager": "bun@1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port 3000",
-    "build": "vite build && tsc --noEmit",
+    "build": "vite build && bun check",
     "serve": "vite preview",
     "test:e2e": "playwright test",
     "start": "vite",
-    "lint": "oxlint .",
-    "lint:fix": "oxlint --fix ."
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix"
   },
   "dependencies": {
     "@codemirror/commands": "6",
@@ -31,8 +31,6 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@types/node": "22.20.8",
-    "oxlint": "1.97.0",
-    "typescript": "5.9.3",
     "vite": "7.3.8",
     "vite-plugin-solid": "2.11.17"
   }
